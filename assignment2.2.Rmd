@@ -1,0 +1,158 @@
+---
+title: "assignmentt 2"
+output:
+  word_document: default
+  html_document: default
+date: "2026-02-16"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+install.packages("edfinr")
+install.packages("educationR")
+install.packages("eeptools")
+library(readxl)
+library(dplyr)
+library(lubridate)
+library(stargazer)
+Food <- read_excel("/Users/mominghayoor/Desktop/ `Lab1_HPS`/ecometrics /Assignment #1/trends.xlsx",skip = 1)
+names(Food)
+
+poverty <-  read_excel("/Users/mominghayoor/Desktop/ `Lab1_HPS`/ecometrics /Assignment #1/PPAAUS00000A156NCEN.xlsx",sheet = "Annual")
+#loading my 2 datasets
+
+poverty <- poverty %>%
+rename(Year = observation_date)
+merged_df <- merged_df %>%
+rename(insecurity = Food insecurity \r\n(includes low and very low food security))
+colnames(merged_df)[2] <- "percentpov"
+colnames(merged_df)[3] <- "insecurity"
+colnames(merged_df)[4] <- "security"
+names(merged_df)
+  Food <- Food %>%
+  mutate(Year = ymd(paste0(year, "-01-01"))
+#changing the year format so it recognizes the common key
+  
+  Food$Year <- as.Date(Food$)
+  Food$Year <- as.Date(paste0(Food$Year, "-01-01"))
+  Food$Year <- as.Date(paste0(as.character(Food$Year), "-01-01"))
+  head(Food$Year)
+Food$Year <- as.Date(paste0(trimws(Food$Year), "-01-01"), format = "%Y-%m-%d")
+
+library(dplyr)
+
+merged_df <- merged_df %>%
+  filter(Year >= as.Date("2001-01-01"))
+#filtered out the dates that do not line up with the other data set
+
+  merged_df <- left_join(poverty, Food, by = "Year")
+  
+  model1 <- lm(insecurity ~ percentpov,
+             data = merged_df)
+             
+             summary(model1)
+             
+          Residuals:
+    Min      1Q  Median      3Q     Max 
+-1.4723 -0.7295 -0.1906  0.3193  2.5522 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  -0.3464     2.2924  -0.151    0.881    
+percentpov    0.9390     0.1683   5.579 1.55e-05 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 1.065 on 21 degrees of freedom
+  (1 observation deleted due to missingness)
+Multiple R-squared:  0.5971,	Adjusted R-squared:  0.5779 
+F-statistic: 31.13 on 1 and 21 DF,  p-value: 1.549e-05
+             
+#Poverty rate is strongly positively associated with food insecurity.
+
+#Statistically significant at the 0.001 level.
+
+#The model explains a substantial portion of the variance in food insecurity (~60%).
+merged_df$percentpov <- as.numeric(merged_df$percentpov)
+merged_df$insecurity <- as.numeric(merged_df$insecurity)
+
+library(ggplot2)
+
+  install.packages("ggpubr")
+  library(ggpubr)
+  
+model <- lm(insecurity ~ percentpov, data = merged_df)
+
+ggplot(merged_df, aes(x = Year)) +
+  geom_line(aes(y = percentpov, color = "SNAP Benefits"), size = 1.2) +
+  geom_line(aes(y = insecurity, color = "Food Insecurity"), size = 1.2) +
+  scale_color_manual(values = c("SNAP Benefits" = "#1f77b4",
+                                "Food Insecurity" = "#d62728")) +
+  labs(title = "SNAP Benefits and Food Insecurity Trends Over Time",
+       subtitle = "State-Level Data, 2001–Present",
+       x = "Year",
+       y = "Percent (%)",
+       color = "") +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_text(face = "bold", size = 16),
+    plot.subtitle = element_text(size = 12),
+    legend.position = "bottom",
+    panel.grid.minor = element_blank()
+  )
+#Making a Trends Over Time chart 
+  str(merged_df)
+  merged_df$insecurity <- as.numeric(merged_df$insecurity)
+  
+  ggplot(merged_df, aes(x = percentpov, y = insecurity)) +
+  
+  # Scatter points
+  geom_point(color = "#2C3E50", size = 3, alpha = 0.8) +
+  
+  # Regression line with confidence band
+  geom_smooth(method = "lm",
+              color = "#E74C3C",
+              fill = "#FADBD8",
+              size = 1.2,
+              se = TRUE) +
+  
+  # Labels
+  labs(
+    title = "SNAP Benefits and Food Insecurity",
+    subtitle = "Linear Regression Analysis",
+    x = "SNAP Benefits (%)",
+    y = "Food Insecurity Rate (%)"
+  ) +
+  
+  # Clean theme
+  theme_minimal(base_size = 15) +
+  
+  theme(
+    plot.title = element_text(face = "bold", size = 18),
+    plot.subtitle = element_text(size = 13),
+    axis.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", color = NA)
+  )
+#Visualizing regression with 95% confidence interval
